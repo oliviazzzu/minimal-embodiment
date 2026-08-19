@@ -1,13 +1,13 @@
 # minimal-embodiment
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19903098.svg)](https://doi.org/10.5281/zenodo.19903098)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19903097.svg)](https://doi.org/10.5281/zenodo.19903097)
 
 Reference implementation of the bridge service and microcontroller firmware
 described in the paper:
 
 > **A Minimal Self-Perceiving Embodiment for Large Language Models**
 > Olivia Zhu, 2026.
-> Preprint: <https://doi.org/10.5281/zenodo.19903098>
+> Preprint: <https://doi.org/10.5281/zenodo.19903097>
 
 The system gives a large language model a small, real, persistent body: an
 ESP32 that senses its surroundings (environment, light, motion, sound),
@@ -17,11 +17,11 @@ channels (haptic, OLED face, piezo buzzer). Two of the output channels are coupl
 channels, so the model can hear itself speak and feel itself tap — the
 "self-perception loops" described in the paper.
 
-The repository state described by the paper is pinned at the `v1.0-paper`
-tag — `git checkout v1.0-paper` to reproduce the §6.3 self-perception
-measurements against the system exactly as described. The `main` branch
-is the living project; new senses (olfaction, etc.) accumulate there
-beyond the paper's scope.
+Each paper's repository state is pinned at its tag — `v1.0-paper` for
+the v1 paper, `v2.0-paper` for v2. `git checkout <tag>` reproduces the
+self-perception measurements against the system exactly as that paper
+describes it. The `main` branch is the living project; new capabilities
+accumulate there between papers.
 
 ## What is in this repository
 
@@ -33,16 +33,17 @@ src/http-bridge.ts          Single-file bridge service (no external
 firmware/sensor_body/       Arduino sketch (~1.6k lines of C++) for the
                             ESP32. Reads sensors, drives haptic / OLED /
                             buzzer, reports self-perception echoes.
-scripts/measure_loops.mjs   Reproduction script for §6.3: fires N reps of
-                            each haptic effect + audio tone + a baseline,
-                            in randomized order, and writes raw + summary
+scripts/measure_loops.mjs   Reproduction script for the loop
+                            characterization: fires N reps of each
+                            haptic effect + audio tone + a baseline, in
+                            randomized order, and writes raw + summary
                             tables.
 scripts/serve.sh            Convenience wrapper: starts the bridge with
                             an auth token from the environment.
-data/                       Validation data from the paper's §6.3 run:
-                            660 trials (30 reps × 22 conditions), raw
-                            JSONL plus the two summary CSVs that back
-                            Tables 3 and 4.
+data/                       The 660-trial validation dataset (30 reps ×
+                            22 conditions): raw JSONL plus the two
+                            summary CSVs. Each paper's dataset lives at
+                            its tag (v1.0-paper, v2.0-paper).
 ```
 
 The bridge runs only on the Node.js standard library (no production
@@ -86,16 +87,17 @@ const char* BRIDGE_TOKEN  = "YOUR_BRIDGE_TOKEN";   // matches US_BRIDGE_TOKEN
 const char* BRIDGE_HOST   = "your-tunnel-host.example.com";
 ```
 
-Bill of materials and wiring are in §4 of the paper, and the header comment
+Bill of materials and wiring are in the paper's hardware section, and the header comment
 of the sketch repeats both for convenience. Required Arduino libraries are
 listed in the same comment.
 
-## Reproducing §6.3 (self-perception loops)
+## Reproducing the loop characterization
 
 The current validation run is checked into `data/`, measured with the
-current firmware and measurement design. The run backing the paper's
-Tables 3–4 is preserved at the `v1.0-paper` tag — check that out first
-if you want to reproduce the paper's numbers exactly.
+current firmware and measurement design. The dataset each paper reports
+is preserved at that paper's tag (`v1.0-paper`, `v2.0-paper`) — check
+the matching tag out if you want to reproduce a paper's numbers
+exactly.
 
 - `data/loops_raw.jsonl` — 660 trial records (30 reps × 22 conditions)
 - `data/loops_haptic.csv` — per-effect summaries (snr / felt_rate
@@ -122,7 +124,7 @@ with `US_OUTPUT_DIR=…` if you want to keep both runs side by side.
 If you use this code in academic work, please cite the paper:
 
 > Zhu, O. (2026). *A Minimal Self-Perceiving Embodiment for Large Language
-> Models.* Zenodo. <https://doi.org/10.5281/zenodo.19903098>
+> Models.* Zenodo. <https://doi.org/10.5281/zenodo.19903097>
 
 ```bibtex
 @misc{zhu2026minimal,
@@ -130,8 +132,8 @@ If you use this code in academic work, please cite the paper:
   title     = {A Minimal Self-Perceiving Embodiment for Large Language Models},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.19903098},
-  url       = {https://doi.org/10.5281/zenodo.19903098}
+  doi       = {10.5281/zenodo.19903097},
+  url       = {https://doi.org/10.5281/zenodo.19903097}
 }
 ```
 

@@ -34,7 +34,8 @@ The following are deliberate design choices documented in the paper, not
 vulnerabilities — please don't file reports about them:
 
 - **Bearer-token auth at the bridge** — the threat model assumes the token
-  is a shared secret between the LLM and the device owner. See paper §5.
+  is a shared secret between the LLM and the device owner. See the
+  paper's software architecture section.
 - **Lack of TLS termination at the bridge itself** — TLS terminates at
   Cloudflare Tunnel; the local bridge listens on plain HTTP behind the
   tunnel. This is intentional.

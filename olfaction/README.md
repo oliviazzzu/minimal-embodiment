@@ -112,4 +112,4 @@ This work is part of the minimal embodiment project:
 
 > Zhu, O. (2026). *A Minimal Self-Perceiving Embodiment for Large
 > Language Models.* Zenodo. DOI:
-> [10.5281/zenodo.19903098](https://doi.org/10.5281/zenodo.19903098)
+> [10.5281/zenodo.19903097](https://doi.org/10.5281/zenodo.19903097)

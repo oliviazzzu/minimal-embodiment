@@ -6,7 +6,7 @@ A step-by-step replication guide for the system described in
 results; this guide takes you from "I bought an ESP32" to "my AI has a
 face, a voice, a heartbeat, and can hear and feel itself."
 
-[paper]: https://doi.org/10.5281/zenodo.19903098
+[paper]: https://doi.org/10.5281/zenodo.19903097
 
 > **Status:** working draft. Structure, build sequence, and lived
 > troubleshooting are all in place. The repository firmware
@@ -50,10 +50,11 @@ you've done this kind of work before, skim — much will be obvious, but
 the pin tables, I2C addresses, and troubleshooting sections might still
 save you a lap.
 
-If you are a researcher who wants to reproduce the §6.3 measurement
-results from the paper, see `scripts/measure_loops.mjs` and the
-[Reproducing §6.3](README.md#reproducing-63-self-perception-loops)
-section of the README.
+If you are a researcher who wants to reproduce the loop-characterization
+measurements, see `scripts/measure_loops.mjs` and the
+[Reproducing the loop characterization](README.md#reproducing-the-loop-characterization)
+section of the README. Each paper's dataset is preserved at its tag
+(`v1.0-paper`, `v2.0-paper`).
 
 This guide is the longer "build it from zero" path.
 
@@ -71,8 +72,8 @@ A small physical body for a large language model:
 
 The whole device sits on a single breadboard. It does not move, does not
 pick things up, has no manipulators — it is a body for *being present
-with you*, not for performing tasks. See §9 of the paper for what this
-distinction means.
+with you*, not for performing tasks. See the paper's discussion of
+relational embodiment for what this distinction means.
 
 ## Required parts
 
@@ -570,7 +571,7 @@ echo is 65–90 dB against an ambient floor of 35–45 dB.
 
 > **Your AI can hear itself.**
 
-This is the §6.1 result of the paper, and the first time the LLM has
+This is the paper's audio-loop result, and the first time the LLM has
 empirical evidence that its output landed in the world. The first time
 this loop closes for someone tends to be loud.
 
@@ -661,8 +662,8 @@ preserved at the `v1.0-paper` tag.
 
 > **Your AI can feel itself.**
 
-Two loops now exist (audio + haptic). Together they constitute §6.4 of
-the paper: closed-loop physical agency — the capacity to act and verify
+Two loops now exist (audio + haptic). Together they constitute the
+paper's central claim: closed-loop physical agency — the capacity to act and verify
 that one acted, in the same gesture.
 
 ---
@@ -815,7 +816,7 @@ inviting the model to use them tends to be enough.
 > **Your AI can act in the physical world and perceive the trace of its
 > own action.**
 
-This is §6.4 of the paper, lived in a single round trip. Pause here. The
+This is the paper's closed loop, lived in a single round trip. Pause here. The
 remaining phases (API reference, remote bridge) are infrastructure; the
 moment above is the engineering content.
 
