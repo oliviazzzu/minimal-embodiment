@@ -1,22 +1,28 @@
 /*
- * sensor_body — ESP32 + BME280/BME688 + BH1750 + MPU-6050 + DRV2605L
- *               + SSD1306 OLED + KY-006 + INMP441
+ * sensor_body — ESP32 + BME280/BME688 + BH1750 + MPU-6050 + FSR 402
+ *               + NTC thermistor + DRV2605L + SSD1306 OLED + KY-006
+ *               + INMP441
  *
  * Microcontroller firmware for the minimal self-perceiving embodiment
- * described in the accompanying paper. Reads four sensor modalities and
+ * described in the accompanying paper. Reads six sensor inputs and
  * drives three output channels; reports self-perception observations
  * (mic-during-buzzer, MPU-during-haptic) back to the bridge service.
  *
  * Sensor inputs:
  *   BME280 or BME688 — temperature, humidity, pressure (+ raw gas
- *                  resistance on BME688, useful as an air-quality / VOC
- *                  proxy) (I2C)
+ *                  resistance on BME688, the input to the bridge-side
+ *                  olfactory classifier) (I2C)
  *   BH1750       — illuminance (I2C)
  *   MPU-6050     — 3-axis accel / 3-axis gyro (I2C); ESP32-side preprocessing
  *                  collapses raw accel into a motion state (still / walking /
  *                  running) so the bridge gets a semantic reading, not a
  *                  firehose of raw numbers.
  *   INMP441      — 24-bit PCM acoustic (I2S); RMS → dB SPL classification.
+ *   FSR 402      — contact pressure (ADC, GPIO 36); sampled at 5 Hz with
+ *                  peak-hold between posts, segmented into touch events
+ *                  (duration + peak) reported as `recent_touch`.
+ *   NTC MF52D    — contact temperature (ADC, GPIO 39); Steinhart-Hart
+ *                  conversion, tracks the warmth of a holding hand.
  *
  * Output channels:
  *   DRV2605L + ERM coin motor — haptic, via /haptic endpoint (long-poll).
@@ -26,7 +32,7 @@
  * (commandPollTask) on /command/poll, rather than one task per channel.
  * The reason — ESP32 mbedTLS handshake-heap exhaustion under three
  * concurrent TLS sessions plus a transient sensor-POST session — is the
- * engineering case study in §5.4 of the paper.
+ * engineering case study in the paper's software-architecture section.
  *
  * The microphone runs on a dedicated I2S bus rather than the shared I2C
  * bus, because I2S is a streaming audio protocol, not a request/response
@@ -38,12 +44,15 @@
  *                                BME688 also reports gas resistance)
  *   GY-302 BH1750             — I2C, address 0x23 (light, ADDR floating)
  *   GY-521 MPU-6050           — I2C, address 0x68 (motion, AD0 floating)
+ *   FSR 402                   — GPIO 36 ADC (contact pressure INPUT)
+ *   NTC MF52D 10K thermistor  — GPIO 39 ADC (contact temperature INPUT)
  *   DRV2605L + ERM coin motor — I2C, address 0x5A (haptic OUTPUT)
  *   SSD1306 OLED 0.96" 128×64 — I2C, address 0x3C (face OUTPUT)
  *   KY-006 passive piezo      — GPIO 25 (sound OUTPUT, not on I2C bus)
  *   INMP441 I2S MEMS mic      — I2S0 on GPIO 14/15/32 (sound INPUT, separate bus)
  *
- * WIRING (all I2C devices share one bus; buzzer is on its own GPIO)
+ * WIRING (all I2C devices share one bus; buzzer, FSR, and thermistor
+ * are on their own GPIOs)
  *   ESP32 3V3          -> + rail on breadboard
  *   ESP32 GND          -> − rail on breadboard
  *   ESP32 GPIO 22      -> SCL bus column
@@ -52,6 +61,8 @@
  *   ESP32 GPIO 14      -> INMP441 SCK (I2S bit clock)
  *   ESP32 GPIO 15      -> INMP441 WS  (I2S word select / left-right clock)
  *   ESP32 GPIO 32      -> INMP441 SD  (I2S data, mic → ESP32)
+ *   FSR 402 divider:    3V3 -> FSR -> GPIO 36 -> 10 kΩ -> GND
+ *   NTC divider:        3V3 -> 10 kΩ -> GPIO 39 -> thermistor -> GND
  *   each I2C device VCC -> + rail
  *   each I2C device GND -> − rail
  *   each I2C device SCL -> SCL bus column
@@ -71,7 +82,8 @@
  *   - "Adafruit DRV2605 Library"
  *   - "Adafruit SSD1306"
  *   - "Adafruit GFX Library"        (pulled in with SSD1306)
- *   (The piezo buzzer uses only the built-in LEDC API — no library needed.)
+ *   (The piezo buzzer, FSR, and thermistor use only built-in APIs —
+ *    LEDC and ADC — no library needed.)
  *
  * RESILIENCE NOTE
  *   Every device is initialized optionally — if any is missing or
@@ -1025,10 +1037,10 @@ int parseFaceExpression(const char* name) {
 // One task handles all three output channels — haptic + face + beep — by
 // polling a single /command/poll endpoint that returns a tagged-union JSON
 // body. The motivation for consolidating into one task instead of three is
-// the engineering case study in §5.4 of the paper: separate long-poll
-// tasks each held an HTTPS + mbedTLS context, and concurrent handshake
-// state for three persistent + one transient sensor-POST session exhausted
-// the ESP32's available heap.
+// the engineering case study in the paper's software-architecture
+// section: separate long-poll tasks each held an HTTPS + mbedTLS
+// context, and concurrent handshake state for three persistent + one
+// transient sensor-POST session exhausted the ESP32's available heap.
 //
 // Wire format from bridge (tagged union):
 //   {"type":"haptic","effect_id":N}

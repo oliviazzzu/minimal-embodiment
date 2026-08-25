@@ -794,7 +794,7 @@ function handleBeepEcho(): {
 
 // ---- haptic echo (haptic-loop self-perception) --------------------------
 //
-// Second instance of the input-output coupling pattern from §6 of the paper:
+// Second instance of the paper's input-output coupling pattern:
 // the ESP32 fires a haptic effect, the MPU-6050 (in a temporary wide-band,
 // fast-sample mode) measures the peak |a − g| during the vibration window,
 // and that peak is ferried up on the next /command/poll request as

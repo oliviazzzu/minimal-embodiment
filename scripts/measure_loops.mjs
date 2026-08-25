@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // scripts/measure_loops.mjs
 //
-// Reproduction script for §6.3 of the accompanying paper. Fires N reps of
+// Reproduction script for the accompanying paper's loop
+// characterization. Fires N reps of
 // each named haptic effect, each named audio tone, and a haptic-baseline
 // (no-motor) noise-floor probe, in randomized order interleaved across reps.
 // Saves raw JSONL plus per-table summary CSVs.
